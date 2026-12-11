@@ -26,16 +26,23 @@ void exibirMenu() {
 }
 
 // Le a opcao do menu e repete a leitura ate o valor ser valido (0 a 3)
+// Se a entrada de dados acabar, retorna 0 para encerrar o programa
 int lerOpcao() {
-    int opcao;
+    int opcao = 0;
     int lixo;
+    int lidos;
 
     // scanf retorna 1 quando conseguiu ler um numero inteiro
-    while (scanf("%d", &opcao) != 1 || opcao < 0 || opcao > 3) {
+    lidos = scanf("%d", &opcao);
+    while (lidos != 1 || opcao < 0 || opcao > 3) {
+        if (lidos == EOF) {
+            return 0;
+        }
         // limpa o que sobrou no teclado para nao travar o programa
         while ((lixo = getchar()) != '\n' && lixo != EOF) {
         }
         printf("Opcao invalida! Digite um numero de 0 a 3: ");
+        lidos = scanf("%d", &opcao);
     }
     return opcao;
 }
@@ -58,15 +65,22 @@ int senhaEhValida(char senha[]) {
 }
 
 // Le a senha (vetor de caracteres) e repete ate ela ser valida
-void lerSenha(char senha[]) {
-    printf("Digite a senha secreta (%d caracteres, so letras e numeros): ", TAM_SENHA);
-    scanf("%9s", senha);
+// Retorna 1 se a senha foi definida e 0 se a entrada de dados acabou
+int lerSenha(char senha[]) {
+    int lidos;
 
-    while (!senhaEhValida(senha)) {
+    printf("Digite a senha secreta (%d caracteres, so letras e numeros): ", TAM_SENHA);
+    lidos = scanf("%9s", senha);
+
+    while (lidos == 1 && !senhaEhValida(senha)) {
         printf("Senha invalida! Digite exatamente %d letras ou numeros: ", TAM_SENHA);
-        scanf("%9s", senha);
+        lidos = scanf("%9s", senha);
+    }
+    if (lidos != 1) {
+        return 0;
     }
     printf("Senha definida: %s\n", senha);
+    return 1;
 }
 
 // Calcula quantas combinacoes existem: tamanho do alfabeto multiplicado por ele mesmo TAM_SENHA vezes
@@ -195,8 +209,7 @@ int main() {
 
         switch (opcao) {
             case 1:
-                lerSenha(senha);
-                senhaDefinida = 1;
+                senhaDefinida = lerSenha(senha);
                 break;
             case 2:
                 if (!senhaDefinida) {
